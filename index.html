@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Bike Showroom Gallery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0e5ec, #d1d9e6);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #333;
+        }
+
+        /* ======= INTRO / SPLASH SCREEN ======= */
+        .intro {
+            position: fixed;
+            inset: 0;
+            z-index: 1500;
+            background: radial-gradient(circle at top, #ffffff, #d1d9e6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        .intro-inner {
+            max-width: 500px;
+            padding: 24px 20px;
+        }
+
+        .intro-logo-wrap {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 18px;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 12px 12px 24px #babecc, -12px -12px 24px #ffffff;
+        }
+
+        .intro-logo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .intro-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .intro-sub {
+            font-size: 0.95rem;
+            color: #7f8c8d;
+            margin-bottom: 16px;
+        }
+
+        .intro-tag {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: #3498db;
+        }
+
+        .intro.hide {
+            opacity: 0;
+            transform: translateY(-30px);
+            pointer-events: none;
+        }
+
+        /* ======= MAIN APP WRAPPER (GALLERY + FILTERS) ======= */
+        .app {
+            opacity: 0;
+            transform: translateY(40px);
+            filter: blur(6px);
+            transition: opacity 0.7s ease 0.1s, transform 0.7s ease 0.1s, filter 0.7s ease 0.1s;
+        }
+
+        .app.show {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+        }
+
+        /* ======= HEADER / SHOWROOM NAME ======= */
+        .showroom-header {
+            max-width: 1400px;
+            margin: 20px auto 0;
+            padding: 12px 20px 0;
+        }
+
+        .showroom-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #2c3e50;
+        }
+
+        .showroom-subtitle {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-top: 4px;
+        }
+
+        .filters {
+            padding: 20px;
+            background: linear-gradient(135deg, #ffffff, #e0e5ec);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border-radius: 15px;
+            margin: 20px;
+            position: relative;
+            max-width: 1400px;
+            margin-inline: auto;
+        }
+
+        .price-filter {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .price-filter label {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .price-range {
+            -webkit-appearance: none;
+            width: 100%;
+            max-width: 400px;
+            height: 8px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            border-radius: 5px;
+            outline: none;
+            transition: background 0.3s ease;
+        }
+
+        .price-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .price-range::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .price-value {
+            font-size: 1.1em;
+            color: #3498db;
+            font-weight: 500;
+        }
+
+        .company-slider {
+            overflow: hidden;
+            position: relative;
+            padding: 10px 0;
+        }
+
+        .company-track {
+            display: flex;
+            animation: slide 20s linear infinite;
+        }
+
+        .company-btn {
+            padding: 10px 20px;
+            margin: 0 10px;
+            background: #e0e5ec;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            color: #2c3e50;
+            cursor: pointer;
+            box-shadow: 5px 5px 10px #babecc, -5px -5px 10px #ffffff;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .company-btn:hover, .company-btn.active {
+            background: linear-gradient(135deg, #3498db, #2ecc71);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        @keyframes slide {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto 40px;
+        }
+
+        .card {
+            background: #e0e5ec;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 10px 10px 20px #babecc, -10px -10px 20px #ffffff;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 12px 12px 24px #babecc, -12px -12px 24px #ffffff;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 200px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 5px 5px 10px #babecc, -5px -5px 10px #ffffff;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .main-image img,
+        .main-image video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thumbnail-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .thumbnail {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 3px 3px 6px #babecc, -3px -3px 6px #ffffff;
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .thumbnail:hover {
+            transform: scale(1.1);
+        }
+
+        .thumbnail img,
+        .thumbnail video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-badge {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            background: rgba(0,0,0,0.6);
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 999px;
+        }
+
+        .bike-info {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .bike-info h2 {
+            font-size: 1.5em;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .bike-info p {
+            font-size: 1.2em;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .book-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #3498db, #2ecc71);
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 5px 5px 10px #babecc, -5px -5px 10px #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .book-btn:hover {
+            background: linear-gradient(135deg, #2ecc71, #3498db);
+            transform: translateY(-2px);
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .detail-box {
+            background: #e0e5ec;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: inset 3px 3px 6px #babecc, inset -3px -3px 6px #ffffff;
+        }
+
+        .detail-box h3 {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .detail-box p {
+            font-size: 1em;
+            color: #2c3e50;
+        }
+
+        /* FULL SCREEN DETAIL VIEW */
+        .detail-view {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffffff, #e0e5ec);
+            animation: fadeIn 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .detail-inner {
+            max-width: 1000px;
+            margin: 60px auto 30px;
+            padding: 20px;
+        }
+
+        .detail-header {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 1100;
+        }
+
+        .back-btn {
+            border: none;
+            background: #e0e5ec;
+            border-radius: 999px;
+            padding: 8px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 4px 4px 10px #babecc, -4px -4px 10px #ffffff;
+            cursor: pointer;
+            font-size: 0.9em;
+            color: #2c3e50;
+        }
+
+        .back-btn span {
+            font-size: 1.2em;
+        }
+
+        .full-card {
+            width: 100%;
+        }
+
+        .full-card .main-image {
+            height: 350px;
+        }
+
+        .full-card .thumbnail-container {
+            justify-content: flex-start;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .full-card .thumbnail {
+            width: 80px;
+            height: 80px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 15px;
+                padding: 10px;
+            }
+
+            .filters {
+                margin: 10px;
+                padding: 15px;
+            }
+
+            .price-range {
+                max-width: 100%;
+            }
+
+            .company-btn {
+                padding: 8px 15px;
+                margin: 5px;
+            }
+
+            .detail-inner {
+                margin-top: 60px;
+                padding: 15px;
+            }
+
+            .full-card .main-image {
+                height: 250px;
+            }
+
+            .full-card .thumbnail {
+                width: 60px;
+                height: 60px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .gallery {
+                grid-template-columns: 1fr;
+            }
+
+            .company-track {
+                animation: slide 30s linear infinite;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- INTRO / SPLASH -->
+    <div class="intro" id="intro">
+        <div class="intro-inner">
+            <div class="intro-logo-wrap">
+                <!-- তোমার শোরুম ইমেজ এখানে -->
+                <img src="images/showroom_front.jpg" alt="Showroom">
+            </div>
+            <div class="intro-title">Roy Premium Bike Lounge</div>
+            <div class="intro-sub">Curated pre-owned superbikes, commuters & tourers with complete transparency.</div>
+            <div class="intro-tag">Loading gallery...</div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app" class="app">
+        <!-- SHOWROOM HEADER -->
+        <header class="showroom-header">
+            <h1 class="showroom-title">Roy Premium Bike Lounge</h1>
+            <p class="showroom-subtitle">Handpicked bikes · Verified history · Test ride available</p>
+        </header>
+
+        <div class="filters" id="filters">
+            <div class="price-filter">
+                <label for="priceRange">Max Price: ₹<span id="priceValue">300000</span></label>
+                <input type="range" id="priceRange" class="price-range" min="20000" max="300000" value="300000" step="5000">
+            </div>
+            <div class="company-slider">
+                <div class="company-track" id="companyTrack"></div>
+            </div>
+        </div>
+
+        <div class="gallery" id="gallery"></div>
+
+        <!-- FULL SCREEN DETAIL VIEW -->
+        <div class="detail-view" id="detailView">
+            <div class="detail-header">
+                <button class="back-btn" onclick="closeDetail()">
+                    <span>←</span> Back
+                </button>
+            </div>
+            <div class="detail-inner" id="detailInner"></div>
+        </div>
+    </div>
+
+    <script>
+        let products = [];
+        let currentFilter = "All";
+        let maxPrice = 300000;
+
+        // INTRO ANIMATION: after load, hide intro and show app
+        window.addEventListener('load', () => {
+            const intro = document.getElementById('intro');
+            const app = document.getElementById('app');
+
+            // একটু delay রেখে অ্যানিমেশন
+            setTimeout(() => {
+                intro.classList.add('hide');
+                app.classList.add('show');
+            }, 2200); // 2.2 seconds
+        });
+
+        // Fetch products from products.json
+        fetch('products.json')
+            .then(response => response.json())
+            .then(data => {
+                products = data;
+                renderCompanyFilters();
+                renderGallery();
+            })
+            .catch(error => console.error('Error loading products:', error));
+
+        // Helper: check if URL is video
+        function isVideo(src) {
+            return src.endsWith('.mp4') || src.endsWith('.webm') || src.endsWith('.ogg');
+        }
+
+        // Unique companies for filters
+        function renderCompanyFilters() {
+            const companies = ["All", ...new Set(products.map(p => p.company))];
+            const track = document.getElementById('companyTrack');
+            track.innerHTML = [...companies, ...companies].map(company =>
+                `<button class="company-btn ${company === 'All' ? 'active' : ''}" onclick="filterByCompany('${company}', event)">${company}</button>`
+            ).join('');
+        }
+
+        // Filter by company
+        function filterByCompany(company, ev) {
+            currentFilter = company;
+            document.querySelectorAll('.company-btn').forEach(btn => btn.classList.remove('active'));
+            if (ev && ev.target) ev.target.classList.add('active');
+            renderGallery();
+        }
+
+        // Price range handler
+        document.getElementById('priceRange').addEventListener('input', function(e) {
+            maxPrice = parseInt(e.target.value);
+            document.getElementById('priceValue').textContent = maxPrice.toLocaleString();
+            renderGallery();
+        });
+
+        // Render gallery
+        function renderGallery() {
+            const gallery = document.getElementById('gallery');
+            const filtered = products.filter(p =>
+                (currentFilter === 'All' || p.company === currentFilter) && p.price <= maxPrice
+            );
+            gallery.innerHTML = filtered.map(product => createCardHTML(product)).join('');
+        }
+
+        // Create card HTML (gallery)
+        function createCardHTML(product) {
+            const thumbs = product.images.slice(1, 4); // 3 thumb (image/video)
+            return `
+                <div class="card" onclick="openDetail(${product.id})">
+                    <div class="main-image" id="mainMediaContainer${product.id}">
+                        <img src="${product.images[0]}" alt="${product.model}">
+                    </div>
+                    <div class="thumbnail-container">
+                        ${thumbs.map((media, i) => `
+                            <div class="thumbnail" onclick="changeMedia(${product.id}, '${media}', event)">
+                                ${isVideo(media)
+                                    ? `<video src="${media}"></video><div class="video-badge">Video</div>`
+                                    : `<img src="${media}" alt="Thumb ${i+1}">`
+                                }
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="bike-info">
+                        <h2>${product.company} ${product.model}</h2>
+                        <p>₹ ${product.price.toLocaleString()}</p>
+                        <button class="book-btn">Book Now</button>
+                    </div>
+                    <div class="details">
+                        <div class="detail-box"><h3>Driven</h3><p>${product.driven}</p></div>
+                        <div class="detail-box"><h3>Registered</h3><p>${product.registered}</p></div>
+                        <div class="detail-box"><h3>First Owner</h3><p>${product.firstOwner}</p></div>
+                        <div class="detail-box"><h3>Mileage</h3><p>${product.mileage}</p></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Change media in gallery card (image or video)
+        function changeMedia(id, src, ev) {
+            if (ev) ev.stopPropagation();
+            const container = document.getElementById(`mainMediaContainer${id}`);
+            if (!container) return;
+
+            if (isVideo(src)) {
+                container.innerHTML = `
+                    <video src="${src}" autoplay controls muted playsinline></video>
+                `;
+            } else {
+                container.innerHTML = `
+                    <img src="${src}" alt="Bike">
+                `;
+            }
+        }
+
+        // FULL SCREEN DETAIL VIEW
+        function openDetail(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            const detailView = document.getElementById('detailView');
+            const detailInner = document.getElementById('detailInner');
+
+            const thumbs = product.images.slice(1, 4);
+
+            detailInner.innerHTML = `
+                <div class="full-card">
+                    <div class="main-image" id="detailMainMedia">
+                        <img src="${product.images[0]}" alt="${product.model}">
+                    </div>
+                    <div class="thumbnail-container">
+                        ${thumbs.map(media => `
+                            <div class="thumbnail" onclick="changeDetailMedia('${media}', event)">
+                                ${isVideo(media)
+                                    ? `<video src="${media}"></video><div class="video-badge">Video</div>`
+                                    : `<img src="${media}" alt="Thumb">`
+                                }
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="bike-info">
+                        <h2>${product.company} ${product.model}</h2>
+                        <p>₹ ${product.price.toLocaleString()}</p>
+                        <button class="book-btn">Book Now</button>
+                    </div>
+                    <div class="details">
+                        <div class="detail-box"><h3>Driven</h3><p>${product.driven}</p></div>
+                        <div class="detail-box"><h3>Registered</h3><p>${product.registered}</p></div>
+                        <div class="detail-box"><h3>First Owner</h3><p>${product.firstOwner}</p></div>
+                        <div class="detail-box"><h3>Mileage</h3><p>${product.mileage}</p></div>
+                    </div>
+                </div>
+            `;
+
+            // hide gallery + filters, show full-screen detail
+            document.getElementById('filters').style.display = 'none';
+            document.getElementById('gallery').style.display = 'none';
+            detailView.style.display = 'block';
+        }
+
+        function closeDetail() {
+            document.getElementById('detailView').style.display = 'none';
+            document.getElementById('filters').style.display = 'block';
+            document.getElementById('gallery').style.display = 'grid';
+        }
+
+        // Change media in detail view
+        function changeDetailMedia(src, ev) {
+            if (ev) ev.stopPropagation();
+            const container = document.getElementById('detailMainMedia');
+            if (!container) return;
+
+            if (isVideo(src)) {
+                container.innerHTML = `
+                    <video src="${src}" autoplay controls muted playsinline></video>
+                `;
+            } else {
+                container.innerHTML = `
+                    <img src="${src}" alt="Bike">
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
